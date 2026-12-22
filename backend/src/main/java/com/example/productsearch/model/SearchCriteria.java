@@ -1,6 +1,6 @@
-package com.example.productsearch;
+package com.example.productsearch.model;
 
-import java.util.Arrays;
+import com.example.productsearch.exception.InvalidSearchException;
 
 /**
  * Validated search input.
@@ -14,9 +14,9 @@ public record SearchCriteria(String prefix, Category category, int page, int siz
     static final int MAX_PAGE = 1000;
     static final int MAX_SIZE = 100;
 
-    static SearchCriteria of(String query, String category, int page, int size) {
+    public static SearchCriteria of(String query, String category, int page, int size) {
         String trimmed = query.strip();
-        if (trimmed.codePointCount(0, trimmed.length()) > MAX_QUERY_LENGTH) {
+        if (trimmed.length() > MAX_QUERY_LENGTH) {
             throw new InvalidSearchException("q must be at most " + MAX_QUERY_LENGTH + " characters");
         }
         if (page < 0 || page > MAX_PAGE) {
@@ -32,10 +32,10 @@ public record SearchCriteria(String prefix, Category category, int page, int siz
         if (value.isEmpty()) {
             return null;
         }
-        return Arrays.stream(Category.values())
-                .filter(category -> category.name().equals(value))
-                .findFirst()
-                .orElseThrow(() -> new InvalidSearchException(
-                        "category must be one of " + Arrays.toString(Category.values())));
+        try {
+            return Category.valueOf(value);
+        } catch (IllegalArgumentException exception) {
+            throw new InvalidSearchException("category must be TOOLS, OFFICE or ELECTRONICS");
+        }
     }
 }

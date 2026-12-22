@@ -1,9 +1,11 @@
-package com.example.productsearch;
+package com.example.productsearch.seed;
 
-import static com.example.productsearch.Category.ELECTRONICS;
-import static com.example.productsearch.Category.OFFICE;
-import static com.example.productsearch.Category.TOOLS;
+import static com.example.productsearch.model.Category.ELECTRONICS;
+import static com.example.productsearch.model.Category.OFFICE;
+import static com.example.productsearch.model.Category.TOOLS;
 
+import com.example.productsearch.model.Category;
+import com.example.productsearch.model.Product;
 import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;

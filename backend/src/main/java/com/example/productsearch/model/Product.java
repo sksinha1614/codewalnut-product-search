@@ -1,4 +1,4 @@
-package com.example.productsearch;
+package com.example.productsearch.model;
 
 import java.util.Locale;
 import org.springframework.data.annotation.Id;
@@ -20,7 +20,7 @@ public record Product(
         int priceCents,
         boolean active) {
 
-    static Product of(String id, String name, Category category, int priceCents, boolean active) {
+    public static Product of(String id, String name, Category category, int priceCents, boolean active) {
         return new Product(id, name, normalize(name), category, priceCents, active);
     }
 

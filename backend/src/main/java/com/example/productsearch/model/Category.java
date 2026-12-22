@@ -1,4 +1,4 @@
-package com.example.productsearch;
+package com.example.productsearch.model;
 
 public enum Category {
     TOOLS,

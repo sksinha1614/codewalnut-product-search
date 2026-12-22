@@ -45,8 +45,9 @@ In a URL, write `+` as `%2B`, because a plain `+` means a space.
 
 ## Design notes
 
-- **Literal prefix search.** `q=a+b` becomes the range `"a+b" <= nameKey < "a+c"`. There is no regex, so special
-  characters need no escaping, and MongoDB reads only the matching part of the index.
+- **Layers.** The controller handles HTTP, the service builds the response, and the repository queries MongoDB.
+- **Literal prefix search.** `q=a+b` becomes a range from `a+b` to `a+b` plus the highest Unicode character. There is no
+  regex, so special characters need no escaping, and MongoDB reads only the matching part of the index.
 - **Indexes.** There is one for searches with a category and one for searches without. Each covers the filter and the
   sort order (`nameKey`, then `_id`). A test checks the query plan: a broad search reads 20 index keys for 20 results.
 - **Latest search wins.** The page waits 300 ms after typing, cancels the previous request, and ignores any response
