@@ -1,0 +1,15 @@
+# Backend
+target/
+
+# Frontend
+node_modules/
+dist/
+
+# Local files
+.env
+.env.*
+.idea/
+.vscode/
+*.iml
+*.log
+.DS_Store
