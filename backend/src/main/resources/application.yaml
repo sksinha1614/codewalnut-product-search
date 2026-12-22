@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: product-search
+  mongodb:
+    # Short timeout so an unavailable database gives a quick 503 instead of a 30-second wait.
+    uri: ${MONGODB_URI:mongodb://localhost:27018/catalog?serverSelectionTimeoutMS=3000}
+  data:
+    mongodb:
+      auto-index-creation: true
