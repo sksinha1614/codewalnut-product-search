@@ -16,12 +16,11 @@ public record SearchCriteria(String prefix, Category category, int page, int siz
     static final int MAX_SIZE = 100;
 
     public static SearchCriteria from(SearchRequest request) {
-        return of(request.q(), request.category(), request.page(), request.size());
-    }
+        String query = request.q().strip();
+        int page = request.page();
+        int size = request.size();
 
-    public static SearchCriteria of(String query, String category, int page, int size) {
-        String trimmed = query.strip();
-        if (trimmed.length() > MAX_QUERY_LENGTH) {
+        if (query.length() > MAX_QUERY_LENGTH) {
             throw new InvalidSearchException("q must be at most " + MAX_QUERY_LENGTH + " characters");
         }
         if (page < 0 || page > MAX_PAGE) {
@@ -30,7 +29,7 @@ public record SearchCriteria(String prefix, Category category, int page, int siz
         if (size < 1 || size > MAX_SIZE) {
             throw new InvalidSearchException("size must be between 1 and " + MAX_SIZE);
         }
-        return new SearchCriteria(Product.normalize(trimmed), parseCategory(category.strip()), page, size);
+        return new SearchCriteria(Product.normalize(query), parseCategory(request.category().strip()), page, size);
     }
 
     private static Category parseCategory(String value) {

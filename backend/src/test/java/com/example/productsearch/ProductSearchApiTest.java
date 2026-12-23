@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.productsearch.dto.SearchRequest;
 import com.example.productsearch.model.Product;
 import com.example.productsearch.model.SearchCriteria;
 import com.example.productsearch.repository.ProductSearchRepository;
@@ -132,7 +133,7 @@ class ProductSearchApiTest {
     @ParameterizedTest
     @ValueSource(strings = {"", "TOOLS"})
     void broadSearchFiltersAndSortsFromAnIndex(String category) {
-        Query query = ProductSearchRepository.pageQuery(SearchCriteria.of("item", category, 0, 20));
+        Query query = ProductSearchRepository.pageQuery(SearchCriteria.from(new SearchRequest("item", category, 0, 20)));
         Document filter = new Document(query.getQueryObject());
         // The raw driver has no codec for our enum, which Spring Data stores by name.
         filter.computeIfPresent("category", (key, value) -> value.toString());
