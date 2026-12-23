@@ -84,10 +84,12 @@ npm --prefix frontend test       # after npm ci
 
 ## How I used AI
 
-I used Claude Code (Claude Opus 5.6) to write the code, the tests and this README. I went through the backend with it and
+I used Claude Code to write the code, the tests and this README. I went through the backend with it and
 asked for these changes:
 
-- split the backend into the usual layers, and use the simplest code that works;
+- keep a separate folder for each part of the backend (`controller`, `service`, `repository`, `model`, `dto` and so on),
+  as company projects usually do;
+- use the simplest code that works;
 - collect the search values in one request object with `@ModelAttribute`, instead of separate parameters;
 - use clearer class names, and one method instead of two for checking the input;
 - keep only the tests that the spec asks for.
