@@ -73,10 +73,28 @@ npm --prefix frontend test       # after npm ci
 - **Indexes:** there are two, one for all categories and one for a single category. A test checks that MongoDB uses them.
 - **Fast typing:** the page waits 300 ms after the last key before searching, and ignores replies to older searches.
 
+## The data
+
+`ProductSeeder` adds 50,007 products to MongoDB when the API starts for the first time. Nothing is downloaded or imported.
+
+- **7 products come from the spec**, such as `Alpha Drill` and `A+B Adapter`. The spec doesn't give prices for five of
+  them, so I chose those.
+- **50,000 products are generated in a loop.** The spec doesn't describe them in detail, so I used simple rules based on
+  the item number:
+
+| Field    | Rule                                                  | Item 1       |
+| -------- | ----------------------------------------------------- | ------------ |
+| ID       | `ITEM-` and the number                                | `ITEM-00001` |
+| Name     | `Item` and the number                                 | `Item 00001` |
+| Category | Takes turns between the three categories              | `OFFICE`     |
+| Price    | A small formula, from $1.00 to about $500             | $1.37        |
+| Hidden   | Every 10th product, to test that hidden ones stay out | No           |
+
+Nothing is random, so everyone gets the same data and the tests can check exact results. With the hidden products left
+out, a search can find 45,006 of them.
+
 ## Choices and limits
 
-- The spec doesn't give prices for five of its seven products, or details for the 50,000 generated ones, so I chose
-  them. Every 10th generated product is hidden, which leaves 45,006 that can be found.
 - With 20 products per page, a search for everything has 2,251 pages, but the API stops at page 1000. There, the page
   turns off Next and suggests narrowing the search.
 - Every search counts all the matches to show an exact total, and later pages take a little longer. That's fine for this
