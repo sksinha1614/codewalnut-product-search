@@ -9,13 +9,13 @@ import com.example.productsearch.exception.InvalidSearchException;
  * @param prefix   normalized name prefix; empty matches every name
  * @param category category to match, or null for all
  */
-public record SearchCriteria(String prefix, Category category, int page, int size) {
+public record ValidSearch(String prefix, Category category, int page, int size) {
 
     static final int MAX_QUERY_LENGTH = 80;
     static final int MAX_PAGE = 1000;
     static final int MAX_SIZE = 100;
 
-    public static SearchCriteria from(SearchRequest request) {
+    public static ValidSearch from(SearchRequest request) {
         String query = request.q().strip();
         int page = request.page();
         int size = request.size();
@@ -29,7 +29,7 @@ public record SearchCriteria(String prefix, Category category, int page, int siz
         if (size < 1 || size > MAX_SIZE) {
             throw new InvalidSearchException("size must be between 1 and " + MAX_SIZE);
         }
-        return new SearchCriteria(Product.normalize(query), parseCategory(request.category().strip()), page, size);
+        return new ValidSearch(Product.normalize(query), parseCategory(request.category().strip()), page, size);
     }
 
     private static Category parseCategory(String value) {

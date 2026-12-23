@@ -2,7 +2,7 @@ package com.example.productsearch.service;
 
 import com.example.productsearch.dto.ProductResponse;
 import com.example.productsearch.dto.SearchResponse;
-import com.example.productsearch.model.SearchCriteria;
+import com.example.productsearch.model.ValidSearch;
 import com.example.productsearch.repository.ProductSearchRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -16,11 +16,11 @@ public class ProductSearchService {
         this.repository = repository;
     }
 
-    public SearchResponse search(SearchCriteria criteria) {
-        long total = repository.count(criteria);
-        List<ProductResponse> items = repository.findPage(criteria).stream()
+    public SearchResponse search(ValidSearch search) {
+        long total = repository.count(search);
+        List<ProductResponse> items = repository.findPage(search).stream()
                 .map(ProductResponse::from)
                 .toList();
-        return SearchResponse.of(items, criteria.page(), criteria.size(), total);
+        return SearchResponse.of(items, search.page(), search.size(), total);
     }
 }

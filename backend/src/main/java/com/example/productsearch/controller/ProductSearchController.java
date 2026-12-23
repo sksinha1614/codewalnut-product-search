@@ -2,7 +2,7 @@ package com.example.productsearch.controller;
 
 import com.example.productsearch.dto.SearchRequest;
 import com.example.productsearch.dto.SearchResponse;
-import com.example.productsearch.model.SearchCriteria;
+import com.example.productsearch.model.ValidSearch;
 import com.example.productsearch.service.ProductSearchService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -21,6 +21,6 @@ public class ProductSearchController {
 
     @GetMapping("/search")
     public SearchResponse search(@ModelAttribute SearchRequest request) {
-        return service.search(SearchCriteria.from(request));
+        return service.search(ValidSearch.from(request));
     }
 }
