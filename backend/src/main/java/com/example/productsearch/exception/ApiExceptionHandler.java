@@ -5,9 +5,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -21,9 +21,9 @@ public class ApiExceptionHandler {
 
     /** For example size=abc, or a number too large for an int. */
     @ExceptionHandler
-    ProblemDetail handleWrongType(MethodArgumentTypeMismatchException exception) {
+    ProblemDetail handleWrongType(MethodArgumentNotValidException exception) {
         return ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST, exception.getName() + " must be a whole number");
+                HttpStatus.BAD_REQUEST, exception.getFieldError().getField() + " must be a whole number");
     }
 
     @ExceptionHandler

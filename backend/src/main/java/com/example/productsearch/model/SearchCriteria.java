@@ -1,5 +1,6 @@
 package com.example.productsearch.model;
 
+import com.example.productsearch.dto.SearchRequest;
 import com.example.productsearch.exception.InvalidSearchException;
 
 /**
@@ -13,6 +14,10 @@ public record SearchCriteria(String prefix, Category category, int page, int siz
     static final int MAX_QUERY_LENGTH = 80;
     static final int MAX_PAGE = 1000;
     static final int MAX_SIZE = 100;
+
+    public static SearchCriteria from(SearchRequest request) {
+        return of(request.q(), request.category(), request.page(), request.size());
+    }
 
     public static SearchCriteria of(String query, String category, int page, int size) {
         String trimmed = query.strip();
