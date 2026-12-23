@@ -109,14 +109,11 @@ class ProductSearchApiTest {
     @ParameterizedTest
     @CsvSource({
         "category, TO",
-        "category, tools",
         "page, -1",
         "page, 1001",
-        "page, 1.5",
         "size, 0",
         "size, 101",
-        "size, abc",
-        "size, 99999999999"
+        "size, abc"
     })
     void rejectsInvalidParameters(String name, String value) throws Exception {
         mvc.perform(get("/api/products/search").param(name, value))

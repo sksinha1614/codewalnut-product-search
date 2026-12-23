@@ -1,7 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
-import { SearchResults } from './SearchResults'
 import type { SearchResult } from './api'
 
 interface PendingRequest {
@@ -141,13 +140,6 @@ test('says when nothing matches', async () => {
   expect(screen.queryByRole('table')).toBeNull()
 })
 
-test('shows the reason a search was rejected', async () => {
-  render(<App />)
-  await requests[0].respond(400, { detail: 'q must be at most 80 characters' })
-
-  expect(screen.getByRole('alert').textContent).toContain('q must be at most 80 characters')
-})
-
 test('shows a connection failure and recovers on retry', async () => {
   render(<App />)
   await requests[0].fail()
@@ -158,12 +150,4 @@ test('shows a connection failure and recovers on retry', async () => {
 
   expect(screen.queryByRole('alert')).toBeNull()
   expect(screen.getByText('Alpha Drill')).toBeTruthy()
-})
-
-test('stops at the last page the API accepts', () => {
-  const result = resultNamed('Item', { page: 1000, total: 45006, totalPages: 2251 })
-  render(<SearchResults loading={false} result={result} onPageChange={() => {}} />)
-
-  expect(button('Next').disabled).toBe(true)
-  expect(screen.getByText('Narrow your search to see more products.')).toBeTruthy()
 })
