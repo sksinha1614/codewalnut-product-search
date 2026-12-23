@@ -8,8 +8,8 @@ interface Outcome {
 }
 
 /**
- * Runs a request for each new search object. Loading means "the latest outcome belongs to an older
- * search", so a late response can never be mistaken for the current one.
+ * Sends a request whenever the search changes. Each outcome remembers which search it belongs to,
+ * so we are still loading until the outcome for the current search arrives.
  */
 export function useProductSearch(search: Search) {
   const [outcome, setOutcome] = useState<Outcome>()
@@ -17,7 +17,7 @@ export function useProductSearch(search: Search) {
   useEffect(() => {
     const controller = new AbortController()
     const finish = (next: Omit<Outcome, 'search'>) => {
-      // Checked as well as aborting, because a response may already be on its way back.
+      // A newer search has started, so ignore this one.
       if (!controller.signal.aborted) {
         setOutcome({ search, ...next })
       }

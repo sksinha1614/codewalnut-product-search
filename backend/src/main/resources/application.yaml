@@ -2,7 +2,7 @@ spring:
   application:
     name: product-search
   mongodb:
-    # Short timeout so an unavailable database gives a quick 503 instead of a 30-second wait.
+    # If MongoDB is down, give up after 3 seconds. The default is 30.
     uri: ${MONGODB_URI:mongodb://localhost:27018/catalog?serverSelectionTimeoutMS=3000}
   data:
     mongodb:

@@ -9,13 +9,12 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Repository;
 
-/** Filters, sorts, pages and counts in MongoDB. */
 @Repository
 public class ProductSearchRepository {
 
     private static final Sort BY_NAME_THEN_ID = Sort.by("nameKey", "_id");
 
-    /** The highest Unicode character, so prefix + LAST_CHARACTER sorts after every name with that prefix. */
+    /** The highest possible character, used to mark the end of a "starts with" range. */
     private static final String LAST_CHARACTER = Character.toString(Character.MAX_CODE_POINT);
 
     private final MongoTemplate mongo;
@@ -32,7 +31,7 @@ public class ProductSearchRepository {
         return mongo.count(Query.query(filter(search)), Product.class);
     }
 
-    /** Public so that a test can check its query plan. */
+    /** Public because a test checks that this query uses an index. */
     public static Query pageQuery(ValidSearch search) {
         return Query.query(filter(search))
                 .with(BY_NAME_THEN_ID)
@@ -46,6 +45,7 @@ public class ProductSearchRepository {
             filter.and("category").is(search.category());
         }
         if (!search.prefix().isEmpty()) {
+            // A range instead of a regex, so characters like + and * are just text.
             filter.and("nameKey").gte(search.prefix()).lt(search.prefix() + LAST_CHARACTER);
         }
         return filter;

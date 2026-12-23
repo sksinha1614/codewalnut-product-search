@@ -20,7 +20,7 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Component;
 
-/** Fills the catalog with the spec's 7 fixtures and 50,000 generated items. */
+/** Adds the 7 products from the spec and 50,000 generated ones when the app first starts. */
 @Component
 public class ProductSeeder implements ApplicationRunner {
 
@@ -50,7 +50,7 @@ public class ProductSeeder implements ApplicationRunner {
         if (mongo.count(new Query(), Product.class) >= TOTAL_COUNT) {
             return;
         }
-        // Upserting by id means an interrupted seed is completed by the next start.
+        // Upsert, so if seeding is interrupted the next start can finish it.
         BulkOperations upserts = mongo.bulkOps(BulkOperations.BulkMode.UNORDERED, Product.class);
         Stream.concat(FIXTURES.stream(), IntStream.rangeClosed(1, GENERATED_COUNT).mapToObj(ProductSeeder::item))
                 .forEach(product -> upserts.replaceOne(
@@ -61,7 +61,7 @@ public class ProductSeeder implements ApplicationRunner {
         log.info("Seeded {} products", TOTAL_COUNT);
     }
 
-    /** Every tenth item is inactive, so searches over generated data also exercise the active filter. */
+    /** Every 10th item is hidden, so we can see that hidden products are left out. */
     private static Product item(int number) {
         Category category = Category.values()[number % Category.values().length];
         int priceCents = 100 + number * 37 % 50_000;

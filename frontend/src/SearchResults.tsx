@@ -14,7 +14,7 @@ function describe(loading: boolean, result?: SearchResult) {
   return `${result.total.toLocaleString('en-US')} ${result.total === 1 ? 'product' : 'products'} found`
 }
 
-/** While loading, the previous results stay in place but dimmed, so the page does not jump. */
+/** Old results stay on screen, faded, while new ones load. This stops the page from jumping. */
 export function SearchResults({ loading, result, onPageChange }: Props) {
   return (
     <section aria-label="Search results" aria-busy={loading}>
@@ -57,7 +57,7 @@ function Pagination({ loading, result, onPageChange }: Props & { result: SearchR
   const { page, totalPages } = result
   const atPageLimit = page >= MAX_PAGE && page + 1 < totalPages
 
-  // The disabled attribute would drop keyboard focus on every page load, so ignore clicks instead.
+  // Disabling the button while loading would lose keyboard focus, so we just ignore the click.
   function goTo(nextPage: number) {
     if (!loading) onPageChange(nextPage)
   }

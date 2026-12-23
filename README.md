@@ -1,75 +1,105 @@
 # Product search
 
-A Spring Boot API and React page for searching a catalog of 50,007 products by name prefix and category.
-It covers only the search requirements of the
-[SearchHub spec](https://github.com/CW-Codewalnut/codewalnut-catalog-greenfield/blob/main/docs/SPEC.md).
-Login, admin features and deployment are left out, so the API is open and should only be run locally.
+A small app to search a catalog of 50,007 products by name and category. It has a Spring Boot API, a React page and a
+MongoDB database.
 
-## Run it
+It follows the search requirements of the
+[SearchHub spec](https://github.com/CW-Codewalnut/codewalnut-catalog-greenfield/blob/main/docs/SPEC.md). Login, admin
+features and deployment are left out, as the exercise asked. The API has no login, so run it only on your own machine.
 
-You need Java 21+, Maven 3.9+, Node 24+ and Docker. Ports 27018, 8080 and 5173 must be free.
+## How to run
+
+You need Java 21 or newer, Maven 3.9+, Node 24+ and Docker. Ports 27018, 8080 and 5173 must be free.
+
+**1. Start MongoDB**, from the project folder:
 
 ```sh
-docker compose up -d --wait      # MongoDB
+docker compose up -d --wait
+```
 
-cd backend                       # API on http://localhost:8080
+**2. Start the API**, in the same terminal:
+
+```sh
+cd backend
 mvn spring-boot:run
+```
 
-cd frontend                      # in a second terminal: page on http://localhost:5173
+The first start adds the products, which takes a few seconds.
+
+**3. Start the page**, in a second terminal from the project folder:
+
+```sh
+cd frontend
 npm ci
 npm run dev
 ```
 
-The first start seeds the catalog, which takes a few seconds. `docker compose down -v` removes it.
+Open http://localhost:5173 and try `alpha`, `A+B` or `.*`.
 
-## Test it
+To remove the database and its data, run `docker compose down -v`.
+
+## How to run the tests
+
+Run each from the project folder. The backend tests need Docker, because they start their own temporary MongoDB.
 
 ```sh
-cd backend && mvn test           # needs Docker; starts its own MongoDB
-cd frontend && npm test
+mvn -f backend/pom.xml test
+npm --prefix frontend test       # after npm ci
 ```
 
-## API
+## The API
 
 `GET /api/products/search?q=alpha&category=TOOLS&page=0&size=2`
 
-| Parameter  | Default | Rule                                                                      |
-| ---------- | ------- | ------------------------------------------------------------------------- |
-| `q`        | empty   | Name prefix, trimmed and case-insensitive, up to 80 characters            |
-| `category` | empty   | `TOOLS`, `OFFICE` or `ELECTRONICS` (case-sensitive); empty means all      |
-| `page`     | 0       | 0 to 1000                                                                 |
-| `size`     | 20      | 1 to 100                                                                  |
+| Parameter  | Default        | Allowed values                                         |
+| ---------- | -------------- | ------------------------------------------------------ |
+| `q`        | any name       | Start of the product name, up to 80 characters         |
+| `category` | all categories | `TOOLS`, `OFFICE` or `ELECTRONICS`, in capital letters |
+| `page`     | 0              | 0 to 1000 (0 is the first page)                        |
+| `size`     | 20             | 1 to 100                                               |
 
-Invalid input returns 400 with the reason in `detail`. If MongoDB is unreachable, the API returns 503.
-In a URL, write `+` as `%2B`, because a plain `+` means a space.
+- Capital letters and outer spaces in `q` don't matter.
+- A wrong value returns 400 with the reason. If the database is down, the API returns 503.
+- When typing a URL by hand, write `+` as `%2B`, because a plain `+` means a space.
 
-## Design notes
+## How it works
 
-- **Layers.** The controller handles HTTP, the service builds the response, and the repository queries MongoDB.
-- **Literal prefix search.** `q=a+b` becomes a range from `a+b` to `a+b` plus the highest Unicode character. There is no
-  regex, so special characters need no escaping, and MongoDB reads only the matching part of the index.
-- **Indexes.** There is one for searches with a category and one for searches without. Each covers the filter and the
-  sort order (`nameKey`, then `_id`). A test checks the query plan: a broad search reads 20 index keys for 20 results.
-- **Latest search wins.** The page waits 300 ms after typing, cancels the previous request, and ignores any response
-  that does not belong to the current search.
-- **Page limit.** The API stops at page 1000, but an unfiltered search has 2,251 pages of 20. At the limit, the page
-  disables Next and suggests narrowing the search.
-- **Trade-off.** The exact total means counting every match on each request, and deep pages skip over earlier rows. Both
-  are fine at this size. A much larger catalog would suit cursor paging and an approximate total.
+`Controller → Service → Repository → MongoDB`
 
-The spec does not define prices for most fixtures or the content of the generated rows, so those are my choice. Every
-tenth generated item is inactive, which leaves 45,006 searchable products.
+- **Checking input:** `ValidSearch` checks and cleans every value before the search runs.
+- **Searching:** MongoDB does the filtering, sorting, paging and counting. The API never loads the whole catalog.
+- **"Starts with" search:** it looks for names in a range, starting at the typed text. There is no regex, so `.*` is just
+  text and doesn't match everything.
+- **Indexes:** there are two, one for all categories and one for a single category. A test checks that MongoDB uses them.
+- **Fast typing:** the page waits 300 ms after the last key before searching, and ignores replies to older searches.
 
-## AI use and verification
+## Choices and limits
 
-I used Claude Code (Claude Opus 5.6) to write the code, tests and this README. The result was checked by:
+- The spec doesn't give prices for five of its seven products, or details for the 50,000 generated ones, so I chose
+  them. Every 10th generated product is hidden, which leaves 45,006 that can be found.
+- With 20 products per page, a search for everything has 2,251 pages, but the API stops at page 1000. There, the page
+  turns off Next and suggests narrowing the search.
+- Every search counts all the matches to show an exact total, and later pages take a little longer. That's fine for this
+  size, but a much larger catalog would need a different way of paging.
 
-- running the backend tests against a real MongoDB with the full catalog, and the frontend tests;
-- removing the stale-response check on purpose, which made two frontend tests fail as they should;
-- using the running page in Chrome: typing, filtering, paging by keyboard, errors and a phone-sized screen. This exposed
-  a bug where the paging buttons lost keyboard focus. It is fixed and has a test;
-- stopping MongoDB while the API ran, to see the 503 and the recovery;
-- timing 60 sequential requests per query on one Windows laptop, after 20 warm-up requests. An unfiltered search had a
-  p95 of 25 ms, against the spec's 200 ms goal.
+## How I used AI
 
-There are no automated browser tests; the Chrome check was a one-off script that is not in this repository.
+I used Claude Code (Claude Opus 5.6) to write the code, the tests and this README. I went through the backend with it and
+asked for these changes:
+
+- split the backend into the usual layers, and use the simplest code that works;
+- collect the search values in one request object with `@ModelAttribute`, instead of separate parameters;
+- use clearer class names, and one method instead of two for checking the input;
+- keep only the tests that the spec asks for.
+
+These checks were run with Claude Code:
+
+- all the tests, with a real MongoDB and all 50,007 products for the backend;
+- removing the code that ignores older replies, to make sure the tests notice. Two of them failed, as they should;
+- using the page in Chrome, including by keyboard and at phone size. This found a bug where the paging buttons lost
+  keyboard focus, which is now fixed and tested;
+- stopping MongoDB while the API was running. It returned 503 and recovered when MongoDB came back;
+- timing 60 searches of each kind on one Windows laptop. For a search with no filters, 95% took 21 ms or less. The spec's
+  goal is 200 ms.
+
+There are no automated browser tests. The Chrome check was a separate script that isn't in this repository.

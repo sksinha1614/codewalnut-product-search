@@ -6,8 +6,8 @@ import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 /**
- * Both indexes list the equality fields first, then the prefix/sort field, then the tie-breaker,
- * so MongoDB can filter and sort from the index with or without a category.
+ * One index is for searching all categories, the other for a single category.
+ * The field order matters: filters first, then the fields we sort by.
  */
 @Document("products")
 @CompoundIndex(name = "active_name_id", def = "{'active': 1, 'nameKey': 1, '_id': 1}")
@@ -24,7 +24,7 @@ public record Product(
         return new Product(id, name, normalize(name), category, priceCents, active);
     }
 
-    /** Applied to stored names and search text alike, so the two always compare equal. */
+    /** Used for both saved names and search text, so "ALPHA" finds "Alpha Drill". */
     static String normalize(String text) {
         return text.strip().toLowerCase(Locale.ROOT);
     }

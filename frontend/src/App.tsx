@@ -5,7 +5,7 @@ import { useProductSearch } from './useProductSearch'
 
 const DEBOUNCE_MS = 300
 
-/** Goes back to the first page when a filter changes. Unchanged filters keep the same object, so nothing reloads. */
+/** A changed filter starts again from the first page. If nothing changed, we return the same object and skip the request. */
 function withFilters(search: Search, filters: Partial<Omit<Search, 'page'>>): Search {
   const next = { ...search, ...filters, page: 0 }
   return next.query === search.query && next.category === search.category ? search : next

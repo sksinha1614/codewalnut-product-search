@@ -9,13 +9,13 @@ interface PendingRequest {
   fail: () => Promise<void>
 }
 
-/** Requests in the order they were sent. Each waits until the test answers it. */
+/** Every request the page has sent. The test decides when each one gets a reply. */
 let requests: PendingRequest[]
 
 beforeEach(() => {
   vi.useFakeTimers()
   requests = []
-  // Ignores the abort signal on purpose, so late responses really do arrive.
+  // This fake fetch cannot be cancelled, so we can test replies that arrive late.
   vi.stubGlobal('fetch', (url: string) => {
     const { promise, resolve, reject } = Promise.withResolvers<Response>()
     requests.push({

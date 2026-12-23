@@ -19,7 +19,7 @@ public class ApiExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
-    /** For example size=abc, or a number too large for an int. */
+    /** page and size are the only numbers in the URL, so this means something like size=abc. */
     @ExceptionHandler
     ProblemDetail handleWrongType(MethodArgumentNotValidException exception) {
         return ProblemDetail.forStatusAndDetail(

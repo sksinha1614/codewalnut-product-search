@@ -1,6 +1,6 @@
 package com.example.productsearch.exception;
 
-/** The caller sent a search parameter that breaks the API contract. The message is safe to return. */
+/** Thrown when a search value is not allowed. The user sees this message. */
 public class InvalidSearchException extends RuntimeException {
 
     public InvalidSearchException(String message) {

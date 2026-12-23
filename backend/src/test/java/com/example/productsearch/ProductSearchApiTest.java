@@ -30,7 +30,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mongodb.MongoDBContainer;
 
-/** Runs the whole API against a real MongoDB holding the full seed. */
+/** Tests the API with a real MongoDB and all 50,007 products. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -40,7 +40,7 @@ class ProductSearchApiTest {
     @ServiceConnection
     static final MongoDBContainer MONGO = new MongoDBContainer("mongo:7.0");
 
-    /** 50,000 generated items less the inactive tenth, plus 6 active fixtures. */
+    /** 45,000 generated items that are not hidden, plus 6 from the spec. */
     private static final int ACTIVE_COUNT = 45_006;
 
     @Autowired
@@ -126,13 +126,13 @@ class ProductSearchApiTest {
         search("a".repeat(81), "", "0", "20").andExpect(status().isBadRequest());
     }
 
-    /** A SORT or COLLSCAN stage here would mean MongoDB is not serving the query from an index. */
+    /** IXSCAN means an index was used. COLLSCAN would mean reading every product, and SORT sorting in memory. */
     @ParameterizedTest
     @ValueSource(strings = {"", "TOOLS"})
     void broadSearchFiltersAndSortsFromAnIndex(String category) {
         Query query = ProductSearchRepository.pageQuery(ValidSearch.from(new SearchRequest("item", category, 0, 20)));
         Document filter = new Document(query.getQueryObject());
-        // The raw driver has no codec for our enum, which Spring Data stores by name.
+        // Here we call MongoDB directly, so the category has to be plain text.
         filter.computeIfPresent("category", (key, value) -> value.toString());
 
         Document plan = mongo.getCollection("products").find(filter)

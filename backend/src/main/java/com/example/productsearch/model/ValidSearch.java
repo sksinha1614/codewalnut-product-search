@@ -4,10 +4,8 @@ import com.example.productsearch.dto.SearchRequest;
 import com.example.productsearch.exception.InvalidSearchException;
 
 /**
- * Validated search input.
- *
- * @param prefix   normalized name prefix; empty matches every name
- * @param category category to match, or null for all
+ * A search that has passed all the checks.
+ * An empty prefix means any name, and a null category means all categories.
  */
 public record ValidSearch(String prefix, Category category, int page, int size) {
 

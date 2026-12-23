@@ -1,6 +1,6 @@
 package com.example.productsearch.dto;
 
-/** The search values from the URL. Missing values get their defaults here. */
+/** Values from the URL. Anything missing gets its default here. */
 public record SearchRequest(String q, String category, Integer page, Integer size) {
 
     public SearchRequest {
