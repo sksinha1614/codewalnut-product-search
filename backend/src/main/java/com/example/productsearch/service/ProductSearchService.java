@@ -1,6 +1,6 @@
 package com.example.productsearch.service;
 
-import com.example.productsearch.dto.ProductSummary;
+import com.example.productsearch.dto.ProductResponse;
 import com.example.productsearch.dto.SearchResponse;
 import com.example.productsearch.model.SearchCriteria;
 import com.example.productsearch.repository.ProductSearchRepository;
@@ -18,8 +18,8 @@ public class ProductSearchService {
 
     public SearchResponse search(SearchCriteria criteria) {
         long total = repository.count(criteria);
-        List<ProductSummary> items = repository.findPage(criteria).stream()
-                .map(ProductSummary::from)
+        List<ProductResponse> items = repository.findPage(criteria).stream()
+                .map(ProductResponse::from)
                 .toList();
         return SearchResponse.of(items, criteria.page(), criteria.size(), total);
     }
