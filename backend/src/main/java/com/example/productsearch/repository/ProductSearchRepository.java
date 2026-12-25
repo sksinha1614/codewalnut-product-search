@@ -57,19 +57,19 @@ public class ProductSearchRepository {
      * Every name that starts with "alpha" comes before "alphb".
      */
     private static String nextPrefix(String prefix) {
-        int end = prefix.length();
-        while (end > 0) {
-            int last = prefix.codePointBefore(end);
-            end -= Character.charCount(last);
-            // The highest character can't move forward, so we drop it and try the one before.
-            if (last < Character.MAX_CODE_POINT) {
-                int next = last + 1;
-                if (next == Character.MIN_SURROGATE) {
-                    next = Character.MAX_SURROGATE + 1; // skip numbers that are not real characters
-                }
-                return prefix.substring(0, end) + Character.toString(next);
-            }
+        if (prefix.isEmpty()) {
+            return null; // nothing comes after this prefix
         }
-        return null; // nothing comes after this prefix
+        int last = prefix.codePointBefore(prefix.length());
+        String rest = prefix.substring(0, prefix.length() - Character.charCount(last));
+
+        if (last == Character.MAX_CODE_POINT) {
+            return nextPrefix(rest); // can't move forward, so try the character before it
+        }
+        int next = last + 1;
+        if (next == Character.MIN_SURROGATE) {
+            next = Character.MAX_SURROGATE + 1; // skip numbers that are not real characters
+        }
+        return rest + Character.toString(next);
     }
 }
