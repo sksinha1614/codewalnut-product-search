@@ -1,0 +1,11 @@
+services:
+  mongo:
+    image: mongo:7.0
+    ports:
+      # 27018 on the host, because 27017 is often already in use
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
