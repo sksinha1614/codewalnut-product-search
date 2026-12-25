@@ -69,8 +69,8 @@ npm --prefix frontend test       # after npm ci
 
 - **Checking input:** `ValidSearch` checks and cleans every value before the search runs.
 - **Searching:** MongoDB does the filtering, sorting, paging and counting. The API never loads the whole catalog.
-- **"Starts with" search:** it looks for names in a range, starting at the typed text. There is no regex, so `.*` is just
-  text and doesn't match everything.
+- **"Starts with" search:** it looks for names in a range. For `alpha`, the range starts at `alpha` and stops before
+  `alphb`. There is no regex, so `.*` is just text and doesn't match everything.
 - **Indexes:** there are two, one for all categories and one for a single category. A test checks that MongoDB uses them.
 - **Fast typing:** the page waits 300 ms after the last key before searching, and ignores replies to older searches.
 

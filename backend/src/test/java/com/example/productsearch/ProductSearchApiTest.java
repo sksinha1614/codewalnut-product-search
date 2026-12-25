@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.productsearch.dto.SearchRequest;
+import com.example.productsearch.model.Category;
 import com.example.productsearch.model.Product;
 import com.example.productsearch.model.ValidSearch;
 import com.example.productsearch.repository.ProductSearchRepository;
@@ -42,6 +43,8 @@ class ProductSearchApiTest {
 
     /** 45,000 generated items that are not hidden, plus 6 from the spec. */
     private static final int ACTIVE_COUNT = 45_006;
+
+    private static final String HIGHEST_CHARACTER = Character.toString(Character.MAX_CODE_POINT);
 
     @Autowired
     private MockMvc mvc;
@@ -91,6 +94,19 @@ class ProductSearchApiTest {
     @Test
     void matchesPrefixesOnly() throws Exception {
         search("drill", "", "0", "20").andExpect(jsonPath("$.total").value(0));
+    }
+
+    /** U+10FFFF is the highest character. U+D7FF is the last one before a gap of numbers that are not characters. */
+    @ParameterizedTest
+    @ValueSource(strings = {"zed", "zed\uD7FF", "zed\uDBFF\uDFFF", "\uDBFF\uDFFF"})
+    void findsNamesWithTheHighestCharacterAfterThePrefix(String prefix) throws Exception {
+        Product product = Product.of("TEST-1", prefix + HIGHEST_CHARACTER + "x", Category.TOOLS, 100, true);
+        mongo.save(product);
+        try {
+            search(prefix, "", "0", "20").andExpect(jsonPath("$.items[*].id", contains("TEST-1")));
+        } finally {
+            mongo.remove(product);
+        }
     }
 
     @Test
