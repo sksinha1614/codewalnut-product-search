@@ -15,19 +15,24 @@ public record ValidSearch(String prefix, Category category, int page, int size) 
 
     public static ValidSearch from(SearchRequest request) {
         String query = request.q().strip();
-        int page = request.page();
-        int size = request.size();
+        int page = parseNumber("page", request.page(), 0, MAX_PAGE);
+        int size = parseNumber("size", request.size(), 1, MAX_SIZE);
 
         if (query.length() > MAX_QUERY_LENGTH) {
             throw new InvalidSearchException("q must be at most " + MAX_QUERY_LENGTH + " characters");
         }
-        if (page < 0 || page > MAX_PAGE) {
-            throw new InvalidSearchException("page must be between 0 and " + MAX_PAGE);
-        }
-        if (size < 1 || size > MAX_SIZE) {
-            throw new InvalidSearchException("size must be between 1 and " + MAX_SIZE);
-        }
         return new ValidSearch(Product.normalize(query), parseCategory(request.category().strip()), page, size);
+    }
+
+    /** Accepts only the digits 0 to 9. Nine digits always fit in an int. */
+    private static int parseNumber(String name, String value, int min, int max) {
+        if (value.matches("[0-9]{1,9}")) {
+            int number = Integer.parseInt(value);
+            if (number >= min && number <= max) {
+                return number;
+            }
+        }
+        throw new InvalidSearchException(name + " must be a whole number from " + min + " to " + max);
     }
 
     private static Category parseCategory(String value) {

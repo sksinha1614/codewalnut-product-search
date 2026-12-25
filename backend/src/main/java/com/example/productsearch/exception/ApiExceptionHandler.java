@@ -5,7 +5,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -17,13 +16,6 @@ public class ApiExceptionHandler {
     @ExceptionHandler
     ProblemDetail handleInvalidSearch(InvalidSearchException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
-    }
-
-    /** page and size are the only numbers in the URL, so this means something like size=abc. */
-    @ExceptionHandler
-    ProblemDetail handleWrongType(MethodArgumentNotValidException exception) {
-        return ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST, exception.getFieldError().getField() + " must be a whole number");
     }
 
     @ExceptionHandler

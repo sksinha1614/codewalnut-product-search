@@ -53,7 +53,7 @@ class ProductSearchApiTest {
     void appliesDefaultsAndCountsOnlyActiveProducts() throws Exception {
         assertThat(mongo.count(new Query(), Product.class)).isEqualTo(50_007);
 
-        search("", "", "", "").andExpect(status().isOk())
+        mvc.perform(get("/api/products/search")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.items", hasSize(20)))
                 .andExpect(jsonPath("$.page").value(0))
                 .andExpect(jsonPath("$.size").value(20))
@@ -113,7 +113,9 @@ class ProductSearchApiTest {
         "page, 1001",
         "size, 0",
         "size, 101",
-        "size, abc"
+        "size, abc",
+        "page, ''",
+        "size, ''"
     })
     void rejectsInvalidParameters(String name, String value) throws Exception {
         mvc.perform(get("/api/products/search").param(name, value))
@@ -130,7 +132,8 @@ class ProductSearchApiTest {
     @ParameterizedTest
     @ValueSource(strings = {"", "TOOLS"})
     void broadSearchFiltersAndSortsFromAnIndex(String category) {
-        Query query = ProductSearchRepository.pageQuery(ValidSearch.from(new SearchRequest("item", category, 0, 20)));
+        ValidSearch search = ValidSearch.from(new SearchRequest("item", category, "0", "20"));
+        Query query = ProductSearchRepository.pageQuery(search);
         Document filter = new Document(query.getQueryObject());
         // Here we call MongoDB directly, so the category has to be plain text.
         filter.computeIfPresent("category", (key, value) -> value.toString());

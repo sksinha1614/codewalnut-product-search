@@ -59,6 +59,7 @@ npm --prefix frontend test       # after npm ci
 | `size`     | 20             | 1 to 100                                               |
 
 - Capital letters and outer spaces in `q` don't matter.
+- Leave out `page` or `size` to get the default. A blank one, like `page=`, is an error.
 - A wrong value returns 400 with the reason. If the database is down, the API returns 503.
 - When typing a URL by hand, write `+` as `%2B`, because a plain `+` means a space.
 
