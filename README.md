@@ -54,6 +54,16 @@ The API and the page start by themselves if they are not already running.
 npm --prefix frontend run test:browser
 ```
 
+## How to test the speed
+
+With the API running, run this from the project folder:
+
+```sh
+node benchmark/benchmark.mjs
+```
+
+It checks every reply and prints the times. My results are in [benchmark/RESULTS.md](benchmark/RESULTS.md).
+
 ## The API
 
 `GET /api/products/search?q=alpha&category=TOOLS&page=0&size=2`
@@ -131,5 +141,5 @@ These checks were run with Claude Code:
   keyboard focus, which is now fixed and tested;
 - running the two automated browser tests three times each;
 - stopping MongoDB while the API was running. It returned 503 and recovered when MongoDB came back;
-- timing 60 searches of each kind on one Windows laptop. For a search with no filters, 95% took 21 ms or less. The spec's
-  goal is 200 ms.
+- timing five kinds of search on one Windows laptop, three times each. In every run, 95% of the requests took 34 ms or
+  less. The spec's goal is 200 ms.
