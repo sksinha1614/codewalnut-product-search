@@ -4,6 +4,7 @@ target/
 # Frontend
 node_modules/
 dist/
+test-results/
 
 # Local files
 .env

@@ -47,6 +47,13 @@ mvn -f backend/pom.xml test
 npm --prefix frontend test       # after npm ci
 ```
 
+Two more tests use the real page in Google Chrome, with the real API and database. Start MongoDB first (step 1 above).
+The API and the page start by themselves if they are not already running.
+
+```sh
+npm --prefix frontend run test:browser
+```
+
 ## The API
 
 `GET /api/products/search?q=alpha&category=TOOLS&page=0&size=2`
@@ -122,8 +129,7 @@ These checks were run with Claude Code:
 - removing the code that ignores older replies, to make sure the tests notice. Two of them failed, as they should;
 - using the page in Chrome, including by keyboard and at phone size. This found a bug where the paging buttons lost
   keyboard focus, which is now fixed and tested;
+- running the two automated browser tests three times each;
 - stopping MongoDB while the API was running. It returned 503 and recovered when MongoDB came back;
 - timing 60 searches of each kind on one Windows laptop. For a search with no filters, 95% took 21 ms or less. The spec's
   goal is 200 ms.
-
-There are no automated browser tests. The Chrome check was a separate script that isn't in this repository.
