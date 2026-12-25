@@ -98,8 +98,11 @@ out, a search can find 45,006 of them.
 
 - With 20 products per page, a search for everything has 2,251 pages, but the API stops at page 1000. There, the page
   turns off Next and suggests narrowing the search.
-- Every search counts all the matches to show an exact total, and later pages take a little longer. That's fine for this
-  size, but a much larger catalog would need a different way of paging.
+- Every search counts all the matches to show an exact total. This takes longer as the catalog grows.
+- Later pages are slower, because MongoDB has to walk past all the earlier results. A much larger catalog could use
+  **cursor paging**: the page sends the name and ID of the last product it showed, and MongoDB continues from there. Every
+  page is then equally fast, but you can only go to the next page, not jump straight to page 50.
+- If a page is past the last result, the API skips the second query and returns an empty list.
 
 ## How I used AI
 

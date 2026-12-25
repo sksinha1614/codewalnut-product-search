@@ -32,7 +32,7 @@ public class ProductSearchRepository {
     public static Query pageQuery(ValidSearch search) {
         return Query.query(filter(search))
                 .with(BY_NAME_THEN_ID)
-                .skip((long) search.page() * search.size())
+                .skip(search.offset())
                 .limit(search.size());
     }
 

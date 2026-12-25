@@ -24,6 +24,11 @@ public record ValidSearch(String prefix, Category category, int page, int size) 
         return new ValidSearch(Product.normalize(query), parseCategory(request.category().strip()), page, size);
     }
 
+    /** How many results come before this page. */
+    public long offset() {
+        return (long) page * size;
+    }
+
     /** Accepts only the digits 0 to 9. Nine digits always fit in an int. */
     private static int parseNumber(String name, String value, int min, int max) {
         if (value.matches("[0-9]{1,9}")) {
