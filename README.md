@@ -11,8 +11,8 @@ features and deployment are left out, as the exercise asked. The API has no logi
 [Speed test](#how-to-test-the-speed) · [API](#the-api) · [Folders](#folders) · [How it works](#how-it-works) ·
 [Data](#the-data) · [Limits](#choices-and-limits) · [AI use](#how-i-used-ai)
 
-**New to the code?** Read the [code guide](docs/CODE_GUIDE.md). It follows one search from the page to the database and
-explains every file.
+**Full documentation:** read the manual [on GitHub](docs/Product-Search-Manual.md) or as a
+[PDF](docs/Product-Search-Manual.pdf). It explains the design, every file, the tests and how to fix common problems.
 
 ## Tools
 
@@ -129,7 +129,7 @@ frontend/
   src/                The React page and its tests
   e2e/                Browser tests
 benchmark/            Speed test and its results
-docs/                 Code guide
+docs/                 The manual
 compose.yaml          Starts MongoDB
 ```
 
@@ -179,7 +179,7 @@ out, a search can find 45,006 of them.
 
 ## How I used AI
 
-I used Claude Code to write the code, the tests, this README and the code guide. I went through the backend with it and
+I used Claude Code to write the code, the tests, this README and the manual. I went through the backend with it and
 asked for these changes:
 
 - keep a separate folder for each part of the backend (`controller`, `service`, `repository`, `model`, `dto` and so on),
