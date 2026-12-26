@@ -7,6 +7,21 @@ It follows the search requirements of the
 [SearchHub spec](https://github.com/CW-Codewalnut/codewalnut-catalog-greenfield/blob/main/docs/SPEC.md). Login, admin
 features and deployment are left out, as the exercise asked. The API has no login, so run it only on your own machine.
 
+**Contents:** [Tools](#tools) · [How to run](#how-to-run) · [Tests](#how-to-run-the-tests) ·
+[Speed test](#how-to-test-the-speed) · [API](#the-api) · [Folders](#folders) · [How it works](#how-it-works) ·
+[Data](#the-data) · [Limits](#choices-and-limits) · [AI use](#how-i-used-ai)
+
+**New to the code?** Read the [code guide](docs/CODE_GUIDE.md). It follows one search from the page to the database and
+explains every file.
+
+## Tools
+
+| Part     | Built with                                | Tested with             |
+| -------- | ----------------------------------------- | ----------------------- |
+| Backend  | Java 21, Spring Boot 4                    | JUnit, Testcontainers   |
+| Database | MongoDB 7 in Docker                       | A real MongoDB in tests |
+| Frontend | React 19, TypeScript, Bootstrap 5, Vite 8 | Vitest, Playwright      |
+
 ## How to run
 
 You need Java 21 or newer, Maven 3.9+, Node 24+ and Docker. Ports 27018, 8080 and 5173 must be free.
@@ -75,14 +90,55 @@ It checks every reply and prints the times. My results are in [benchmark/RESULTS
 | `page`     | 0              | 0 to 1000 (0 is the first page)                        |
 | `size`     | 20             | 1 to 100                                               |
 
+The reply:
+
+```json
+{
+  "items": [
+    { "id": "FIX-001", "name": "Alpha Drill", "category": "TOOLS", "priceCents": 10000 },
+    { "id": "FIX-002", "name": "Alpha Drill", "category": "TOOLS", "priceCents": 12000 }
+  ],
+  "page": 0,
+  "size": 2,
+  "total": 3,
+  "totalPages": 2
+}
+```
+
+`total` counts all the matches, not just the ones on this page. Prices are in cents, so `10000` is $100.00.
+
 - Capital letters and outer spaces in `q` don't matter.
 - Leave out `page` or `size` to get the default. A blank one, like `page=`, is an error.
 - A wrong value returns 400 with the reason. If the database is down, the API returns 503.
 - When typing a URL by hand, write `+` as `%2B`, because a plain `+` means a space.
 
+## Folders
+
+```text
+backend/              The search API
+  src/main/java/com/example/productsearch/
+    controller/       Receives the request
+    service/          Puts the reply together
+    repository/       Runs the MongoDB queries
+    model/            Product, Category and the checked search
+    dto/              The shape of the request and the reply
+    exception/        Turns errors into clear replies
+    seed/             Adds the sample products
+  src/test/           Backend tests
+frontend/
+  src/                The React page and its tests
+  e2e/                Browser tests
+benchmark/            Speed test and its results
+docs/                 Code guide
+compose.yaml          Starts MongoDB
+```
+
 ## How it works
 
-`Controller → Service → Repository → MongoDB`
+```mermaid
+flowchart LR
+    Page[React page] --> Controller --> Service --> Repository --> MongoDB[(MongoDB)]
+```
 
 - **Checking input:** `ValidSearch` checks and cleans every value before the search runs.
 - **Searching:** MongoDB does the filtering, sorting, paging and counting. The API never loads the whole catalog.
@@ -123,7 +179,7 @@ out, a search can find 45,006 of them.
 
 ## How I used AI
 
-I used Claude Code to write the code, the tests and this README. I went through the backend with it and
+I used Claude Code to write the code, the tests, this README and the code guide. I went through the backend with it and
 asked for these changes:
 
 - keep a separate folder for each part of the backend (`controller`, `service`, `repository`, `model`, `dto` and so on),
